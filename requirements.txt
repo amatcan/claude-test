@@ -1,0 +1,7 @@
+# ADSORPTS Parser - Requisitos
+# Este proyecto no requiere dependencias externas
+# Solo necesita Python 3.7 o superior
+
+# Para desarrollo y testing (opcional):
+# pytest>=7.0.0
+# coverage>=6.0

@@ -1,0 +1,57 @@
+* EJEMPLO DE CÓDIGO ADSORPTS
+* Script de procesamiento de datos mainframe
+*======================================
+
+* Configuración de variables
+SET AMBIENTE=PRODUCCION
+SET FECHA=&SYSDATE
+SET USUARIO=ADMIN01
+
+* Inclusión de librerías comunes
+INCLUDE STDLIB01
+INCLUDE UTILS002
+
+* Definición de procedimiento principal
+PROC PROCESO_PRINCIPAL
+
+  * Asignación de datasets
+  //INPUT01  DD DSN=PROD.DATA.INPUT.FILE01
+  //OUTPUT01 DD DSN=PROD.DATA.OUTPUT.FILE01
+  //TEMP01   DD DSN=TEMP.WORK.AREA01
+  //BACKUP   DD DSN=BACKUP.DATA.FILE(&FECHA)
+
+  * Ejecución de programa de validación
+  EXEC PGM=VALIDA01
+
+  * Llamada a programa de transformación
+  CALL TRANSF01
+
+  * Proceso condicional
+  IF &RETURN_CODE = 0 THEN
+    CALL PROCESA02
+    EXEC PGM=EXPORT01
+  ELSE
+    CALL ERROR_HANDLER
+    SUBMIT ERROR_JOB
+  ENDIF
+
+  * Liberación de recursos
+  FREE TEMP01
+  ALLOCATE DSN=PROD.FINAL.OUTPUT
+
+ENDPROC
+
+* Procedimiento de respaldo
+PROC BACKUP_PROCESO
+  //BACKUP01 DD DSN=BACKUP.SISTEMA.DATA01
+  //BACKUP02 DD DSN=BACKUP.SISTEMA.DATA02
+  EXEC PGM=BACKUP_UTIL
+  RUN COMPRESS_DATA
+ENDPROC
+
+* Llamada a procedimientos
+CALL PROCESO_PRINCIPAL
+CALL BACKUP_PROCESO
+
+* Ejecución final
+SUBMIT FINAL_JOB
